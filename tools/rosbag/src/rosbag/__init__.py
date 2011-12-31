@@ -29,10 +29,10 @@
 # LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
 # ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 # POSSIBILITY OF SUCH DAMAGE.
-#
-# Revision $Id$
 
-from bag import Bag, Compression, ROSBagException, ROSBagFormatException, ROSBagUnindexedException
+from .bag import Bag, Compression, ROSBagException, ROSBagFormatException, ROSBagUnindexedException
 
-# Import rosbag main to be used by the $ROS_ROOT/bin/rosbag
+# Import rosbag main to be used by the rosbag executable
 from rosbag_main import rosbagmain
+
+__version__ = '1.7.0'
