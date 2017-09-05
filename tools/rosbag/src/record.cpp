@@ -37,6 +37,7 @@
 
 #include "boost/program_options.hpp"
 #include <signal.h>
+#include <boost/algorithm/string/predicate.hpp>
 #include <string>
 #include <sstream>
 
@@ -50,11 +51,11 @@ rosbag::RecorderOptions parseOptions(int argc, char** argv) {
 
     desc.add_options()
       ("help,h", "produce help message")
+      ("mode", po::value<std::string>()->implicit_value("continuous"), "Recording mode: continuous, snapshot, or startstop")
       ("all,a", "record all topics")
       ("regex,e", "match topics using regular expressions")
       ("exclude,x", po::value<std::string>(), "exclude topics matching regular expressions")
       ("quiet,q", "suppress console output")
-      ("snapshot,s", "Run in snapshot mode")
       ("publish,p", "Publish a msg when the recording begins")
       ("output-prefix,o", po::value<std::string>(), "prepend PREFIX to beginning of bag name")
       ("output-name,O", po::value<std::string>(), "record bagnamed NAME.bag")
@@ -96,6 +97,18 @@ rosbag::RecorderOptions parseOptions(int argc, char** argv) {
       exit(0);
     }
 
+    if (vm.count("mode")) {
+        const std::string &token = vm["mode"].as<std::string>();
+        if (boost::starts_with("continuous", token))
+            opts.mode = rosbag::CONTINUOUS;
+        else if (boost::starts_with("snapshot", token))
+            opts.mode = rosbag::SNAPSHOT;
+        else if (boost::starts_with("startstop", token))
+            opts.mode = rosbag::STARTSTOP;
+        else
+            throw ros::Exception("Unknown recording mode: " + token);
+    }
+
     if (vm.count("all"))
       opts.record_all = true;
     if (vm.count("regex"))
@@ -107,8 +120,6 @@ rosbag::RecorderOptions parseOptions(int argc, char** argv) {
     }
     if (vm.count("quiet"))
       opts.quiet = true;
-    if (vm.count("snapshot"))
-      opts.snapshot = true;
     if (vm.count("publish"))
       opts.publish = true;
     if (vm.count("repeat-latched"))
